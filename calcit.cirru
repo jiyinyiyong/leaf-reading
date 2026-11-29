@@ -360,7 +360,7 @@
                 _ external $ decode-map-as (&struct:to-map external) 'app.schema/Draft
               decode-map-as raw 'app.schema/Draft
           :examples $ []
-          :schema $ quote $ Fn Input (-> Draft) (:generics Input)
+          :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (raw)
             let
@@ -377,7 +377,7 @@
                     assoc states :data $ decode-draft draft
               decode-map-as (assoc fields :states normalized) 'app.schema/Store
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-draft-preservation)
             :code $ quote $ let
                 raw $ {} $ :states
