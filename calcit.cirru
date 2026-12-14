@@ -95,10 +95,10 @@
                   :border-radius "|0 12px 0 24px"
                   :padding "|4px 8px 12px 8px"
                   :background-color "|rgb(102,102,102)"
-                  :color :white
+                  :color |white
                 if (> level 0)
-                  {} (:margin-left 8) (:margin-bottom 16)
-                  .empty $ {} (:margin-left 8) (:margin-bottom 16)
+                  {} (:margin-left |8px) (:margin-bottom |16px)
+                  .empty $ {} (:margin-left |8px) (:margin-bottom |16px)
               , & $ -> leaves $ map-indexed
                 fn (idx line)
                   hint-fn $ Fn Number Leaf $ -> LeafChild
@@ -251,7 +251,11 @@
               js-nullish->option $ .get-item (host/window-local-storage) (:storage-key config/site)
               (:none) &unit
               (:some raw)
-                dispatch-op! $ schema/Op :hydrate-storage $ schema/decode-store (parse-cirru-edn raw)
+                match
+                  try-parse-cirru-edn-as raw $ Map Tag $ Map respo.schema/CoordKey schema/StateValue
+                  (:ok parsed)
+                    dispatch-op! $ schema/Op :hydrate-storage $ schema/decode-store parsed
+                  (:err _) &unit
             host/add-event-listener! |beforeunload $ fn (event)
               hint-fn $ Fn host/EventHost $ -> Unit
               (fn () (persist-storage!))
@@ -355,17 +359,20 @@
         'decode-draft $ %{} 'CodeEntry
           :doc "|Validate legacy saved draft maps and current Draft fields at the open UI-state boundary; only missing local state defaults. Business draft and visibility remain concrete."
           :code $ quote $ defn decode-draft (raw)
-            if (nil? raw) default-draft $ if (struct? raw)
-              struct-match raw (Draft draft draft)
-                _ external $ decode-map-as (&struct:to-map external) 'app.schema/Draft
-              decode-map-as raw 'app.schema/Draft
+            if (nil? raw) default-draft $ match (try-struct->map raw)
+              (:some m)
+                decode-map-as m $ quote app.schema/Draft
+              (:none)
+                decode-map-as raw $ quote app.schema/Draft
           :examples $ []
           :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (raw)
             let
                 fields $ decode-map-as
-                  if (struct? raw) (&struct:to-map raw) raw
+                  match (try-struct->map raw)
+                    (:some m) m
+                    (:none) raw
                   Map Tag Dynamic
                 states $ match (get fields :states)
                   (:some value)
@@ -394,8 +401,10 @@
                 {} $ :data 2
                 .unwrap $ get (:states restored) :reel
               assert= restored $ decode-store restored
-              assert= restored $ decode-store $ parse-cirru-edn
-                format-cirru-edn $ store-wire restored
+              assert= restored $ decode-store $ .unwrap
+                try-parse-cirru-edn-as
+                  format-cirru-edn $ store-wire restored
+                  Map Tag $ Map respo.schema/CoordKey StateValue
               assert= default-draft $ decode-draft nil
               assert= default-draft $ .unwrap $ get
                 :states $ decode-store $ {}
