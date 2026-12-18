@@ -57,7 +57,7 @@
                     :style $ merge ui/link $ {} (:position :absolute) (:right 8) (:bottom 8)
                     :inner-text |View
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       d! $ schema/Op :draft cursor $ struct-with state
@@ -67,7 +67,7 @@
                   , None
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State schema/Op schema/Store)
-            Fn reel.typed/Control $ -> Unit
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :state
         'comp-editor $ %{} 'CodeEntry (:doc |)
@@ -79,7 +79,7 @@
                 :placeholder |Content
                 :style $ merge ui/expand ui/textarea $ {} (:font-family ui/font-code)
                 :on-input $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn schema/Op $ -> Unit
                     -> Unit
                   d! $ schema/Op :draft cursor $ struct-with state
@@ -101,7 +101,7 @@
                   .empty $ {} (:margin-left |8px) (:margin-bottom |16px)
               , & $ -> leaves $ map-indexed
                 fn (idx line)
-                  hint-fn $ Fn Number Leaf $ -> LeafChild
+                  fn-type $ Fn Number Leaf $ -> LeafChild
                   match line
                     (:branch children)
                       comp-leaf children $ inc level
@@ -144,7 +144,7 @@
                 indented? false
                 gap? false
                 lines lines0
-              hint-fn $ Fn (List Leaf) (List String) Bool Bool (List String)
+              fn-type $ Fn (List Leaf) (List String) Bool Bool (List String)
                 -> $ List Leaf
               if (empty? lines) (pack-buffer acc buffer)
                 let
@@ -238,14 +238,13 @@
           :code $ quote $ defn dispatch-op! (op)
             when config/dev? $ println |Dispatch: op
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
-            , &unit
+            render-app!
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
-            watch-reel!
             listen-devtools! |k on-control!
             match
               js-nullish->option $ .get-item (host/window-local-storage) (:storage-key config/site)
@@ -257,7 +256,7 @@
                     dispatch-op! $ schema/Op :hydrate-storage $ schema/decode-store parsed
                   (:err _) &unit
             host/add-event-listener! |beforeunload $ fn (event)
-              hint-fn $ Fn host/EventHost $ -> Unit
+              fn-type $ Fn host/EventHost $ -> Unit
               (fn () (persist-storage!))
             repeat! 60 $ fn () $ persist-storage!
             println "|App started."
@@ -271,9 +270,9 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
-            , &unit
+            render-app!
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             .set-item! (host/window-local-storage) (:storage-key config/site)
@@ -290,7 +289,7 @@
             -> $ JsNullish respo.dom/DomElement
             :features :js-ffi
         'reload! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn reload! () (remove-watch! *reel :changes) (clear-cache!) (watch-reel!)
+          :code $ quote $ defn reload! () (clear-cache!) (render-app!)
             reset! *reel $ typed/refresh updater @*reel schema/store
             , &unit
           :examples $ []
@@ -311,15 +310,6 @@
           :schema $ quote $ Fn Number
             Fn $ -> Unit
             -> Unit
-        'watch-reel! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn watch-reel! ()
-            add-watch! *reel :changes $ fn (reel prev)
-              hint-fn $ Fn (typed/State schema/Op schema/Store) (typed/State schema/Op schema/Store) (-> Unit)
-              render-app!
-              , &unit
-            , &unit
-          :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
           :require
@@ -359,11 +349,18 @@
         'decode-draft $ %{} 'CodeEntry
           :doc "|Validate legacy saved draft maps and current Draft fields at the open UI-state boundary; only missing local state defaults. Business draft and visibility remain concrete."
           :code $ quote $ defn decode-draft (raw)
-            if (nil? raw) default-draft $ match (try-struct->map raw)
-              (:some m)
-                decode-map-as m $ quote app.schema/Draft
-              (:none)
-                decode-map-as raw $ quote app.schema/Draft
+            if (nil? raw) default-draft $ match
+              try-decode-map-as raw $ Option app.schema/Draft
+              (:ok opt)
+                match opt
+                  (:some draft) draft
+                  (:none) default-draft
+              (:err _)
+                match (try-struct->map raw)
+                  (:some m)
+                    decode-map-as m $ quote app.schema/Draft
+                  (:none)
+                    decode-map-as raw $ quote app.schema/Draft
           :examples $ []
           :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
         'decode-store $ %{} 'CodeEntry (:doc |)
@@ -405,10 +402,10 @@
                 try-parse-cirru-edn-as
                   format-cirru-edn $ store-wire restored
                   Map Tag $ Map respo.schema/CoordKey StateValue
-              assert= default-draft $ decode-draft nil
+              assert= default-draft $ decode-draft None
               assert= default-draft $ .unwrap $ get
                 :states $ decode-store $ {}
-                  :states $ {} $ :data nil
+                  :states $ {} $ :data None
                 , :data
               , &unit
         'default-draft $ %{} 'CodeEntry (:doc |)
