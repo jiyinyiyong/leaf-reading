@@ -3,31 +3,27 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'Leaf $ %{} 'CodeEntry (:doc |)
+        'Leaf $ %{} 'CodeEntry
           :code $ quote $ defenum Leaf (:line String)
             :branch $ List app.comp.container/Leaf
-          :examples $ []
           :schema $ quote EnumDef
-        'LeafChild $ %{} 'CodeEntry (:doc |)
+        'LeafChild $ %{} 'CodeEntry
           :code $ quote $ defunion LeafChild respo.schema/Element respo.schema/Component
-          :examples $ []
           :schema $ quote UnionDef
-        'codearea-lifecycle! $ %{} 'CodeEntry (:doc |)
+        'codearea-lifecycle! $ %{} 'CodeEntry
           :code $ quote $ defn codearea-lifecycle! (mount?) (raise "|codearea requires the browser JavaScript target")
-          :examples $ []
           :ffi $ {} (:target :browser)
             :js $ {}
               :inline "|(mount) => { const element = document.querySelector(\".draft\"); if (mount) { codearea.codearea(element); } else { codearea.teardownCodearea(element); } }"
               :modules $ {} $ :codearea |@mvc-works/codearea
           :schema $ quote $ Fn Bool (-> Unit) (:features :js-ffi)
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -65,12 +61,11 @@
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State schema/Op schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :state
-        'comp-editor $ %{} 'CodeEntry (:doc |)
+        'comp-editor $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-editor (state cursor)
             [] (effect-text)
               textarea $ {}
@@ -84,7 +79,6 @@
                     -> Unit
                   d! $ schema/Op :draft cursor $ struct-with state
                     :draft $ decode-map-as (:value e) 'String
-          :examples $ []
           :schema $ quote $ Fn schema/Draft (List respo.schema/CoordKey) (-> respo.schema/Component)
         'comp-leaf $ %{} 'CodeEntry (:doc "|递归子节点是 Element 或 Component，保留 Respo 所需的原始子节点值。")
           :code $ quote $ defcomp comp-leaf (leaves level)
@@ -116,27 +110,23 @@
                               :user-select :none
                             <> |_
                           <> text
-          :examples $ []
           :schema $ quote $ Fn (List Leaf) Number (-> respo.schema/Component)
-        'effect-text $ %{} 'CodeEntry (:doc |)
+        'effect-text $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-text () (action el a)
             match (decode-map-as action 'Tag)
               :mount $ codearea-lifecycle! true
               :unmount $ codearea-lifecycle! false
               _ &unit
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Effect)
-        'indentation $ %{} 'CodeEntry (:doc |)
+        'indentation $ %{} 'CodeEntry
           :code $ quote $ def indentation "|  "
-          :examples $ []
           :schema $ quote String
-        'pack-buffer $ %{} 'CodeEntry (:doc |)
+        'pack-buffer $ %{} 'CodeEntry
           :code $ quote $ defn pack-buffer (acc buffer)
             if (empty? buffer) acc $ .append acc $ Leaf :branch (parse-leaves buffer)
-          :examples $ []
           :schema $ quote $ Fn (List Leaf) (List String)
             -> $ List Leaf
-        'parse-leaves $ %{} 'CodeEntry (:doc |)
+        'parse-leaves $ %{} 'CodeEntry
           :code $ quote $ defn parse-leaves (lines0)
             loop
                 acc $ []
@@ -174,7 +164,6 @@
                             Leaf :line l0
                           .empty buffer
                           , false false $ rest lines
-          :examples $ []
           :schema $ quote $ Fn (List String)
             -> $ List Leaf
           :tests $ [] $ %{} 'TestEntry (:name |legacy-layout)
@@ -194,54 +183,47 @@
                   Leaf :line |four
                 parse-leaves $ [] |one "|  two" "|    three" | |four
               , &unit
-        'trim-line $ %{} 'CodeEntry (:doc |)
+        'trim-line $ %{} 'CodeEntry
           :code $ quote $ defn trim-line (text)
             raise "|trim-line requires the browser JavaScript target"
-          :examples $ []
           :ffi $ {} (:target :browser)
             :js $ {} $ :inline "|(text) => text.trimEnd()"
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            respo.util.format :refer $ hsl
-            respo-ui.core :as ui
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input a
-            respo.comp.space :refer $ space-x
-            app.config :refer $ dev?
-            app.schema :as schema
-            reel.comp.reel :refer $ comp-typed-reel
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          respo.util.format :refer $ hsl
+          respo-ui.core :as ui
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input a
+          respo.comp.space :refer $ space-x
+          app.config :refer $ dev?
+          app.schema :as schema
+          reel.comp.reel :refer $ comp-typed-reel
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'Site $ %{} 'CodeEntry (:doc |)
+        'Site $ %{} 'CodeEntry
           :code $ quote $ defstruct Site (:storage-key String)
-          :examples $ []
           :schema $ quote StructDef
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site (Site :storage-key |workflow)
-          :examples $ []
           :schema $ quote Site
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State schema/Op schema/Store)
-        'dispatch-op! $ %{} 'CodeEntry (:doc |)
+        'dispatch-op! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-op! (op)
             when config/dev? $ println |Dispatch: op
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
             render-app!
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
@@ -261,72 +243,62 @@
             repeat! 60 $ fn () $ persist-storage!
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target (query-mount-target)
-          :examples $ []
           :schema $ quote $ JsNullish respo.dom/DomElement
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
             render-app!
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             .set-item! (host/window-local-storage) (:storage-key config/site)
               format-cirru-edn $ schema/store-wire $ :store @*reel
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'query-mount-target $ %{} 'CodeEntry (:doc |)
+        'query-mount-target $ %{} 'CodeEntry
           :code $ quote $ defn query-mount-target ()
             let
                 document $ js-cast js/document 'respo.dom/DomDocument
               document .query-selector |.app
-          :examples $ []
           :schema $ quote $ Fn
             -> $ JsNullish respo.dom/DomElement
             :features :js-ffi
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (clear-cache!) (render-app!)
             reset! *reel $ typed/refresh updater @*reel schema/store
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render! mount-target
               comp-container @*reel $ fn (op) (on-control! op)
               , dispatch-op!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'repeat! $ %{} 'CodeEntry (:doc |)
+        'repeat! $ %{} 'CodeEntry
           :code $ quote $ defn repeat! (duration cb)
             host/set-interval! cb $ * 1000 duration
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number
             Fn $ -> Unit
             -> Unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            reel.util :refer $ listen-devtools!
-            reel.typed :as typed
-            app.config :as config
-            js-ffi.browser :as host
-            js-ffi.shared :as shared
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          reel.util :refer $ listen-devtools!
+          reel.typed :as typed
+          app.config :as config
+          js-ffi.browser :as host
+          js-ffi.shared :as shared
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Draft $ %{} 'CodeEntry (:doc |)
+        'Draft $ %{} 'CodeEntry
           :code $ quote $ defstruct Draft (:draft String) (:hide-input? Bool)
-          :examples $ []
           :schema $ quote StructDef
         'Op $ %{} 'CodeEntry
           :doc "|Draft updates carry a typed Draft. States carries the recursive Respo/Reel state value, and hydration accepts a decoded Store."
@@ -334,17 +306,14 @@
             :states (List respo.schema/CoordKey) StateValue
             :draft (List respo.schema/CoordKey) app.schema/Draft
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag Draft (List StateValue) (Map respo.schema/CoordKey StateValue)
-          :examples $ []
           :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry
           :doc "|State tree keys follow Respo CoordKey. StateValue enumerates widget payloads, including typed drafts and legacy data."
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey app.schema/StateValue
-          :examples $ []
           :schema $ quote StructDef
         'decode-draft $ %{} 'CodeEntry
           :doc "|Validate legacy saved draft maps and current Draft fields at the open UI-state boundary; only missing local state defaults. Business draft and visibility remain concrete."
@@ -361,9 +330,8 @@
                     decode-map-as m $ quote app.schema/Draft
                   (:none)
                     decode-map-as raw $ quote app.schema/Draft
-          :examples $ []
           :schema $ quote $ Fn Input (-> Draft) (:generics Input) (:open :decode)
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (raw)
             let
                 fields $ decode-map-as
@@ -380,7 +348,6 @@
                   (:some draft)
                     assoc states :data $ decode-draft draft
               decode-map-as (assoc fields :states normalized) 'app.schema/Store
-          :examples $ []
           :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-draft-preservation)
             :code $ quote $ let
@@ -408,16 +375,14 @@
                   :states $ {} $ :data None
                 , :data
               , &unit
-        'default-draft $ %{} 'CodeEntry (:doc |)
+        'default-draft $ %{} 'CodeEntry
           :code $ quote $ def default-draft (Draft :draft | :hide-input? false)
-          :examples $ []
           :schema $ quote Draft
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states $ {} $ :cursor ([])
-          :examples $ []
           :schema $ quote Store
-        'store-wire $ %{} 'CodeEntry (:doc |)
+        'store-wire $ %{} 'CodeEntry
           :code $ quote $ defn store-wire (store)
             let
                 states $ :states store
@@ -431,14 +396,13 @@
                         :draft $ :draft typed
                         :hide-input? $ :hide-input? typed
                       , StateValue
-          :examples $ []
           :schema $ quote $ Fn Store
             -> $ Map Tag $ Map respo.schema/CoordKey StateValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor state)
@@ -449,7 +413,6 @@
               (:draft cursor state)
                 recur store (schema/Op :states cursor state) op-id op-time
               (:hydrate-storage saved) saved
-          :examples $ []
           :schema $ quote $ Fn schema/Store schema/Op String Number (-> schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |root-and-reel-state)
             :code $ quote $ let
@@ -464,7 +427,6 @@
                 .unwrap $ get (:states debugged) :data
               assert= debugged $ updater schema/store (schema/Op :hydrate-storage debugged) |op-3 2
               , &unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require (app.schema :as schema)
-            respo.cursor :refer $ update-state-tree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require (app.schema :as schema)
+          respo.cursor :refer $ update-state-tree
