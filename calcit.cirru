@@ -64,7 +64,7 @@
           :schema $ quote $ Fn (reel.typed/State schema/Op schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :state
+            :features :io :state
         'comp-editor $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-editor (state cursor)
             [] (effect-text)
@@ -79,7 +79,7 @@
                     -> Unit
                   d! $ schema/Op :draft cursor $ struct-with state
                     :draft $ decode-map-as (:value e) 'String
-          :schema $ quote $ Fn schema/Draft (List respo.schema/CoordKey) (-> respo.schema/Component)
+          :schema $ quote $ Fn schema/Draft (List respo.schema/CoordKey) (-> respo.schema/Component) (:features :io :state)
         'comp-leaf $ %{} 'CodeEntry (:doc "|递归子节点是 Element 或 Component，保留 Respo 所需的原始子节点值。")
           :code $ quote $ defcomp comp-leaf (leaves level)
             div
@@ -110,7 +110,7 @@
                               :user-select :none
                             <> |_
                           <> text
-          :schema $ quote $ Fn (List Leaf) Number (-> respo.schema/Component)
+          :schema $ quote $ Fn (List Leaf) Number (-> respo.schema/Component) (:features :io :state)
         'effect-text $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-text () (action el a)
             match (decode-map-as action 'Tag)
